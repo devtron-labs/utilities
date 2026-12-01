@@ -79,6 +79,11 @@ extract_all_issues() {
             done <<< "$matches" # Use a here-string to feed matches into the while loop
         fi
     done
+    # printf with an empty array still writes one blank line, which readarray would
+    # read back as a single empty entry, so return early when nothing matched
+    if [[ ${#found_issues[@]} -eq 0 ]]; then
+        return 0
+    fi
     # Print unique issue-repo pairs, sorted, to standard output for readarray
     printf "%s\n" "${found_issues[@]}" | sort -u
 }
